@@ -1,0 +1,282 @@
+================================================================================
+DICCIONARIO DE VARIABLES — PROYECTO DE CIENCIA DE DATOS
+================================================================================
+
+NOMBRE DEL PROYECTO:
+Pricing Dinámico de Seguros: ¿Quién es Realmente Riesgoso?
+
+DATASET ELEGIDO:
+Insurance Premium Prediction (Extended)
+
+FUENTE:
+Kaggle — https://www.kaggle.com/datasets/noordeen/insurance-premium-prediction
+(Versión extendida con variables adicionales de perfil, comportamiento y póliza)
+
+DESCRIPCIÓN GENERAL:
+Dataset de seguros de salud y auto que contiene información demográfica, clínica,
+financiera y de comportamiento de asegurados. El objetivo es predecir el monto de
+la prima anual (Premium Amount) en función del perfil de riesgo de cada individuo.
+Permite construir modelos de regresión, análisis de sensibilidad por variable y
+simuladores de pricing dinámico.
+
+UNIDAD DE ANÁLISIS:
+Cada fila representa a un asegurado individual con su perfil completo en el momento
+de contratación o renovación de su póliza de seguro.
+
+TAMAÑO APROXIMADO:
+~50,000 registros | ~17–20 variables | Sin valores faltantes reportados
+
+NOTA SOBRE EL DICCIONARIO:
+Las variables marcadas con [DOC] provienen de documentación directa del dataset.
+Las variables marcadas con [INF] son inferidas a partir de descripciones en
+notebooks y artículos que usan este dataset. Se recomienda verificar los tipos
+exactos al descargar el CSV desde Kaggle.
+
+================================================================================
+DICCIONARIO DE VARIABLES
+================================================================================
+
+--------------------------------------------------------------------------------
+Variable: Age
+Tipo: Numérica (entero)
+Descripción: Edad del asegurado principal al momento de contratación de la póliza.
+Posibles valores: 18 – 85 (años)
+Observaciones: [DOC] Variable con alta influencia en el precio de la prima.
+               A mayor edad, mayor riesgo esperado y prima más alta.
+               Puede usarse para análisis de segmentos por ciclo de vida.
+--------------------------------------------------------------------------------
+
+Variable: Gender
+Tipo: Categórica (binaria)
+Descripción: Género del titular de la póliza.
+Posibles valores: Male / Female
+Observaciones: [DOC] Variable sensible — útil para análisis de equidad (fairness).
+               En algunos mercados su uso para pricing es legalmente restringido.
+--------------------------------------------------------------------------------
+
+Variable: Annual Income
+Tipo: Numérica (continua)
+Descripción: Ingreso anual del asegurado en USD (o moneda local del dataset).
+Posibles valores: Rango estimado entre $15,000 y $200,000+
+Observaciones: [INF] Indicador de capacidad de pago y nivel socioeconómico.
+               Puede correlacionarse con el tipo de póliza elegida y la cobertura.
+               Útil para segmentación de clientes por valor potencial.
+--------------------------------------------------------------------------------
+
+Variable: Marital Status
+Tipo: Categórica
+Descripción: Estado civil del asegurado.
+Posibles valores: Single / Married / Divorced / Widowed
+Observaciones: [INF] Variable sociodemográfica. Las personas casadas suelen tener
+               perfiles de riesgo distintos (mayor estabilidad, más dependientes).
+               Útil como feature en clustering y modelos de segmentación.
+--------------------------------------------------------------------------------
+
+Variable: Number of Dependants
+Tipo: Numérica (entero)
+Descripción: Número de personas dependientes cubiertas por la póliza (hijos u otros).
+Posibles valores: 0 – 6+
+Observaciones: [DOC] A mayor número de dependientes, mayor exposición al riesgo
+               y potencialmente mayor prima. Variable clave en seguros familiares.
+--------------------------------------------------------------------------------
+
+Variable: Education Level
+Tipo: Categórica ordinal
+Descripción: Nivel educativo máximo alcanzado por el asegurado.
+Posibles valores: High School / Bachelor's / Master's / PhD (o equivalentes)
+Observaciones: [INF] Proxy de nivel socioeconómico y acceso a información de salud.
+               Puede correlacionarse con comportamientos preventivos de salud.
+--------------------------------------------------------------------------------
+
+Variable: Occupation
+Tipo: Categórica
+Descripción: Tipo de ocupación o industria en la que trabaja el asegurado.
+Posibles valores: Employed / Self-Employed / Freelancer / Unemployed / Retired
+                  (puede incluir categorías sectoriales según versión del dataset)
+Observaciones: [INF] La ocupación es un factor de riesgo importante: trabajos con
+               exposición física o estrés elevado pueden aumentar la prima.
+               Útil para análisis de perfiles de riesgo por sector.
+--------------------------------------------------------------------------------
+
+Variable: Health Score
+Tipo: Numérica (continua o discreta)
+Descripción: Puntaje de salud general del asegurado, calculado a partir de historial
+             médico, condiciones crónicas y resultados de chequeos.
+Posibles valores: 0 – 100 (escala de 0 = salud crítica, 100 = salud excelente)
+Observaciones: [DOC] Una de las variables más predictivas de la prima.
+               Bajo Health Score → mayor riesgo de siniestro → prima más alta.
+               Permite análisis de interacción con Smoking Status y BMI.
+--------------------------------------------------------------------------------
+
+Variable: Smoking Status
+Tipo: Categórica (binaria o multinivel)
+Posibles valores: Yes / No (o Never / Former / Current según versión)
+Descripción: Indica si el asegurado es fumador activo, ex-fumador o no fumador.
+Observaciones: [DOC] Factor de riesgo de alto impacto. Los fumadores pagan primas
+               significativamente más altas. Variable con fuerte interacción con
+               BMI y Health Score. Analizar con SHAP para cuantificar el efecto.
+--------------------------------------------------------------------------------
+
+Variable: Exercise Frequency
+Tipo: Categórica ordinal
+Descripción: Frecuencia con la que el asegurado realiza actividad física regular.
+Posibles valores: Never / Rarely / Monthly / Weekly / Daily (o escala equivalente)
+Observaciones: [INF] Indicador de hábitos de vida saludables. Alta frecuencia de
+               ejercicio se asocia con menor riesgo de enfermedades crónicas.
+               Útil para análisis de interacción con BMI y Health Score.
+--------------------------------------------------------------------------------
+
+Variable: BMI (Body Mass Index)
+Tipo: Numérica (continua)
+Descripción: Índice de masa corporal del asegurado (peso en kg / altura² en m).
+Posibles valores: 15.0 – 50.0 (típicamente)
+               Clasificación: <18.5 (bajo peso), 18.5–24.9 (normal),
+               25–29.9 (sobrepeso), 30+ (obesidad)
+Observaciones: [DOC] Variable clínica de alta importancia. La interacción BMI ×
+               Smoking Status suele ser la combinación más predictiva de costos
+               médicos elevados. Analizar distribución y outliers en EDA inicial.
+--------------------------------------------------------------------------------
+
+Variable: Previous Claims
+Tipo: Numérica (entero) o Categórica ordinal
+Descripción: Número de reclamaciones previas realizadas por el asegurado en el
+             historial de pólizas anteriores.
+Posibles valores: 0 – 10+ (según historial del asegurado)
+Observaciones: [DOC] Variable de comportamiento histórico de riesgo. Asegurados
+               con múltiples reclamaciones previas representan mayor riesgo futuro.
+               Fundamental para modelos de pricing basados en historial.
+--------------------------------------------------------------------------------
+
+Variable: Vehicle Age
+Tipo: Numérica (entero) o Categórica ordinal
+Descripción: Antigüedad del vehículo asegurado (en años), si aplica para pólizas
+             de seguro de auto o combinadas.
+Posibles valores: 0 – 30+ años
+               Categorías típicas: New (0–2), Moderate (3–7), Old (8+)
+Observaciones: [INF] Vehículos más antiguos pueden implicar mayor riesgo de fallo
+               mecánico pero menor valor de reposición. Variable relevante solo
+               en pólizas con componente vehicular.
+--------------------------------------------------------------------------------
+
+Variable: Credit Score
+Tipo: Numérica (continua o discreta)
+Descripción: Puntaje crediticio del asegurado, que refleja su historial de pagos
+             y comportamiento financiero general.
+Posibles valores: 300 – 850 (escala típica FICO o equivalente)
+               <580: Poor | 580–669: Fair | 670–739: Good | 740+: Very Good/Excellent
+Observaciones: [DOC] Proxy de responsabilidad financiera y comportamiento general
+               de riesgo. En muchos mercados se usa como factor de pricing.
+               Analizar relación con Previous Claims y Premium Amount.
+--------------------------------------------------------------------------------
+
+Variable: Insurance Duration
+Tipo: Numérica (entero)
+Descripción: Duración de la póliza de seguro en años (vigencia contratada o historial
+             de años como cliente con la aseguradora).
+Posibles valores: 1 – 30 años
+Observaciones: [DOC] Asegurados con mayor antigüedad pueden tener primas ajustadas
+               por lealtad. Útil para análisis de retención y CLV del asegurado.
+               Puede usarse para analizar cambios de prima a lo largo del tiempo.
+--------------------------------------------------------------------------------
+
+Variable: Policy Type
+Tipo: Categórica
+Descripción: Tipo o categoría de la póliza de seguro contratada.
+Posibles valores: Basic / Standard / Premium / Comprehensive
+                  (puede variar por versión del dataset)
+Observaciones: [INF] Define el nivel de cobertura del asegurado. Pólizas más
+               amplias implican mayor prima base. Variable clave para segmentación
+               de clientes por nivel de producto contratado.
+--------------------------------------------------------------------------------
+
+Variable: Customer Feedback
+Tipo: Categórica ordinal
+Descripción: Calificación o nivel de satisfacción reportado por el cliente sobre
+             el servicio de la aseguradora.
+Posibles valores: Poor / Average / Good / Excellent
+                  (o escala numérica equivalente)
+Observaciones: [INF] Variable de engagement y satisfacción. Puede correlacionarse
+               con riesgo de cancelación de póliza (churn). Útil para combinar
+               este proyecto con análisis de retención de clientes.
+--------------------------------------------------------------------------------
+
+Variable: Policy Start Date
+Tipo: Fecha
+Descripción: Fecha en la que inició la vigencia de la póliza del asegurado.
+Posibles valores: Formato YYYY-MM-DD (rango típico: últimos 5–10 años)
+Observaciones: [INF] Permite extraer variables temporales como mes de inicio,
+               año, antigüedad desde contratación, estacionalidad.
+               No usar como feature directo — transformar en variables derivadas.
+--------------------------------------------------------------------------------
+
+Variable: Premium Amount  *** VARIABLE TARGET ***
+Tipo: Numérica (continua)
+Descripción: Monto anual de la prima de seguro que el asegurado debe pagar.
+             Esta es la variable objetivo del modelo de predicción de pricing.
+Posibles valores: Rango estimado entre $500 y $30,000+ USD anuales
+Observaciones: [DOC] Variable dependiente del modelo. Predecir su valor con
+               precisión permite construir un motor de pricing dinámico.
+               Verificar distribución (posiblemente sesgada a la derecha).
+               Considerar transformación logarítmica para modelado de regresión.
+
+================================================================================
+VARIABLES DERIVADAS SUGERIDAS (Feature Engineering)
+================================================================================
+
+Variable derivada: Age_Group
+Descripción: Segmentación de edad en rangos (18–30, 31–45, 46–60, 61+)
+Fuente: Construida desde Age
+
+Variable derivada: BMI_Category
+Descripción: Clasificación clínica de BMI (bajo peso / normal / sobrepeso / obesidad)
+Fuente: Construida desde BMI
+
+Variable derivada: Risk_Score
+Descripción: Score combinado de riesgo basado en Smoking Status + BMI + Previous Claims
+             + Health Score (puede calcularse como suma ponderada)
+Fuente: Construida combinando múltiples variables
+
+Variable derivada: Policy_Start_Month / Policy_Start_Year
+Descripción: Variables temporales extraídas de Policy Start Date para capturar
+             estacionalidad o tendencias en la contratación de pólizas
+Fuente: Construida desde Policy Start Date
+
+Variable derivada: High_Risk_Flag
+Descripción: Flag binario (0/1) que indica si el asegurado supera un umbral de
+             riesgo definido (ej: BMI > 30 AND Smoker = Yes AND Previous Claims > 2)
+Fuente: Construida desde múltiples variables
+
+================================================================================
+ANÁLISIS RECOMENDADO CON ESTE DATASET
+================================================================================
+
+1. EDA (Análisis Exploratorio):
+   - Distribución de Premium Amount (histograma, boxplot por Policy Type)
+   - Matriz de correlación entre variables numéricas
+   - Análisis de outliers en BMI, Age, Credit Score
+   - Comparación de primas medias por Smoking Status, Gender, Occupation
+
+2. Feature Engineering:
+   - Crear Risk_Score combinado
+   - Crear interacciones: BMI × Smoking, Age × Health Score
+   - Transformación logarítmica de Premium Amount si hay sesgo
+
+3. Modelado:
+   - Baseline: Regresión Lineal Múltiple
+   - Modelos avanzados: Random Forest, XGBoost, LightGBM
+   - Evaluación: RMSE, MAE, R² ajustado
+   - Explicabilidad: SHAP values para las top features
+
+4. Análisis de Sensibilidad:
+   - ¿Cuánto sube la prima si el asegurado fuma?
+   - ¿Cuánto impacta un Credit Score bajo vs. alto?
+   - Simulador interactivo: cambiar perfil → ver prima estimada
+
+5. Entregable Final Sugerido:
+   - Notebook de análisis completo
+   - Dashboard o app Streamlit: "Calcula tu prima estimada"
+   - Reporte de factores más influyentes con visualizaciones SHAP
+
+================================================================================
+FIN DEL DICCIONARIO
+================================================================================
